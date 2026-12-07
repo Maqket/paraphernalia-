@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProseFlow Studio — Natural Paraphrasing & Restructuring</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
+                    <!-- Pen/Sparkle SVG Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l1.912 5.813a2 2 0 001.275 1.275L21 12l-5.813 1.912a2 2 0 00-1.275 1.275L12 21l-1.912-5.813a2 2 0 00-1.275-1.275L3 12l5.813-1.912a2 2 0 001.275-1.275L12 3z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-none">ProseFlow Studio</h1>
+                    <p class="text-xs text-slate-500 mt-0.5">Natural Paraphrasing & Structural Refiner</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-100">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                    Powered by Gemini
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Controls Panel -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                
+                <!-- Tone / Style Selector -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Writing Tone</label>
+                    <div id="toneSelector" class="flex flex-wrap gap-2">
+                        <button type="button" data-tone="Natural & Authentic" class="tone-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm">
+                            Natural
+                        </button>
+                        <button type="button" data-tone="Academic & Scholarly" class="tone-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+                            Academic
+                        </button>
+                        <button type="button" data-tone="Clear & Concise" class="tone-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+                            Concise
+                        </button>
+                        <button type="button" data-tone="Editorial & Engaging" class="tone-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+                            Editorial
+                        </button>
+                        <button type="button" data-tone="Conversational" class="tone-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+                            Conversational
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Restructuring Depth Selector -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Restructuring Depth</label>
+                    <div id="depthSelector" class="inline-flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+                        <button type="button" data-depth="Light Polish" class="depth-btn flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                            Light
+                        </button>
+                        <button type="button" data-depth="Balanced Rewrite" class="depth-btn flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-indigo-700 shadow-sm">
+                            Balanced
+                        </button>
+                        <button type="button" data-depth="Deep Restructure" class="depth-btn flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                            Deep
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Style Refinement Options -->
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm text-slate-700">
+                    <input type="checkbox" id="optVaryRhythm" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+                    <span>Vary sentence length & cadence</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm text-slate-700">
+                    <input type="checkbox" id="optRemoveCliches" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+                    <span>Remove repetitive transitions & clichés</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm text-slate-700">
+                    <input type="checkbox" id="optActiveVoice" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+                    <span>Prefer direct, active voice</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- Dual Pane Editor -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            <!-- Left Pane: Input Text -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-semibold text-slate-800">Original Draft</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="sampleBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors">
+                            Load Sample
+                        </button>
+                        <button type="button" id="clearBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-200/70 transition-colors">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 p-4 sm:p-5">
+                    <textarea
+                        id="inputText"
+                        rows="12"
+                        placeholder="Paste your draft text here to paraphrase, restructure sentences, and improve natural flow..."
+                        class="w-full h-full min-h-[260px] resize-none border-0 focus:ring-0 focus:outline-none text-slate-800 placeholder-slate-400 text-base leading-relaxed bg-transparent"
+                    ></textarea>
+                </div>
+
+                <!-- Input Metrics & Action Footer -->
+                <div class="px-4 sm:px-5 py-3.5 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                        <span id="inputWords" class="font-medium text-slate-700">0 words</span>
+                        <span>•</span>
+                        <span id="inputSentences">0 sentences</span>
+                        <span>•</span>
+                        <span id="inputVariance" title="Standard deviation of sentence lengths. Higher variety generally reads more naturally.">Rhythm variety: —</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="rewriteBtn"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                        <svg id="rewriteIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                            <path d="M16 16h5v5"/>
+                        </svg>
+                        <svg id="loadingSpinner" class="hidden animate-spin w-4 h-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span id="rewriteBtnText">Restructure & Paraphrase</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Pane: Refined Output -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-semibold text-slate-800">Refined Version</span>
+                        <span id="statusBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Ready
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="copyBtn" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                            </svg>
+                            Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Output Area -->
+                <div class="flex-1 p-4 sm:p-5 relative">
+                    <!-- Empty State -->
+                    <div id="emptyState" class="h-full min-h-[260px] flex flex-col items-center justify-center text-center px-6">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="16" x2="8" y1="13" y2="13"/>
+                                <line x1="16" x2="8" y1="17" y2="17"/>
+                                <line x1="10" x2="8" y1="9" y2="9"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-medium text-slate-600">Your restructured prose will appear here</p>
+                        <p class="text-xs text-slate-400 mt-1 max-w-xs">Choose a tone and depth above, then click Restructure & Paraphrase to refine your draft.</p>
+                    </div>
+
+                    <!-- Loading Skeleton -->
+                    <div id="loadingState" class="hidden h-full min-h-[260px] space-y-3 py-2 animate-pulse">
+                        <div class="h-4 bg-slate-200 rounded-lg w-11/12"></div>
+                        <div class="h-4 bg-slate-200 rounded-lg w-full"></div>
+                        <div class="h-4 bg-slate-200 rounded-lg w-5/6"></div>
+                        <div class="h-4 bg-slate-200 rounded-lg w-3/4"></div>
+                        <div class="h-4 bg-slate-200 rounded-lg w-0"></div>
+                        <div class="h-4 bg-slate-200 rounded-lg w-full"></div>
+                        <div class="h-4 bg-slate-200 rounded-lg w-4/5"></div>
+                    </div>
+
+                    <!-- Editable Output Textarea -->
+                    <textarea
+                        id="outputText"
+                        rows="12"
+                        class="hidden w-full h-full min-h-[260px] resize-none border-0 focus:ring-0 focus:outline-none text-slate-800 text-base leading-relaxed bg-transparent"
+                    ></textarea>
+                </div>
+
+                <!-- Output Metrics Footer -->
+                <div class="px-4 sm:px-5 py-3.5 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span id="outputWords" class="font-medium text-slate-700">0 words</span>
+                        <span>•</span>
+                        <span id="outputSentences">0 sentences</span>
+                        <span>•</span>
+                        <span id="outputVariance" title="Standard deviation of sentence lengths. Higher variety generally reads more naturally.">Rhythm variety: —</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Structural Improvements Breakdown -->
+        <section id="improvementsCard" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center gap-2 mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <h2 class="text-sm font-semibold text-slate-800">Key Structural & Stylistic Improvements</h2>
+            </div>
+            <ul id="improvementsList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm text-slate-600">
+                <!-- Populated dynamically -->
+            </ul>
+        </section>
+
+        <!-- Helpful Note on Originality -->
+        <footer class="text-center text-xs text-slate-400 pt-2 pb-6">
+            Tip: Always review rewritten drafts, verify facts, and cite your original sources properly to maintain strong writing integrity.
+        </footer>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toastInner" class="px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 bg-slate-900 text-white">
+            <span id="toastMessage">Notification</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // Application State
+        // ==========================================
+        const state = {
+            tone: 'Natural & Authentic',
+            depth: 'Balanced Rewrite',
+            isLoading: false
+        };
+
+        // Gemini API Configuration
+        const apiKey = "";
+        const MODEL_NAME = "gemini-3-flash-preview";
+
+        // DOM Elements
+        const inputTextEl = document.getElementById('inputText');
+        const outputTextEl = document.getElementById('outputText');
+        const emptyStateEl = document.getElementById('emptyState');
+        const loadingStateEl = document.getElementById('loadingState');
+        const rewriteBtn = document.getElementById('rewriteBtn');
+        const rewriteIcon = document.getElementById('rewriteIcon');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const rewriteBtnText = document.getElementById('rewriteBtnText');
+        const copyBtn = document.getElementById('copyBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const sampleBtn = document.getElementById('sampleBtn');
+        const statusBadge = document.getElementById('statusBadge');
+        const improvementsCard = document.getElementById('improvementsCard');
+        const improvementsList = document.getElementById('improvementsList');
+
+        // Metric Elements
+        const inputWordsEl = document.getElementById('inputWords');
+        const inputSentencesEl = document.getElementById('inputSentences');
+        const inputVarianceEl = document.getElementById('inputVariance');
+        const outputWordsEl = document.getElementById('outputWords');
+        const outputSentencesEl = document.getElementById('outputSentences');
+        const outputVarianceEl = document.getElementById('outputVariance');
+
+        // Checkboxes
+        const optVaryRhythm = document.getElementById('optVaryRhythm');
+        const optRemoveCliches = document.getElementById('optRemoveCliches');
+        const optActiveVoice = document.getElementById('optActiveVoice');
+
+        // ==========================================
+        // Utility: Toast Notification (No alert())
+        // ==========================================
+        let toastTimeout = null;
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastInner = document.getElementById('toastInner');
+            const toastMessage = document.getElementById('toastMessage');
+
+            toastMessage.textContent = message;
+            toastInner.className = 'px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 ' +
+                (type === 'error' ? 'bg-rose-600 text-white' :
+                 type === 'success' ? 'bg-emerald-600 text-white' :
+                 'bg-slate-900 text-white');
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // ==========================================
+        // Text Analytics (Words, Sentences, Rhythm Variety)
+        // ==========================================
+        function analyzeText(text) {
+            const trimmed = text.trim();
+            if (!trimmed) {
+                return { words: 0, sentences: 0, rhythmLabel: '—' };
+            }
+
+            const words = trimmed.split(/\s+/).filter(Boolean).length;
+            const rawSentences = trimmed
+                .split(/(?<=[.!?])\s+|\n+/)
+                .map(s => s.trim())
+                .filter(s => s.length > 0);
+
+            const sentenceCount = rawSentences.length;
+
+            if (sentenceCount < 2) {
+                return { words, sentences: sentenceCount, rhythmLabel: 'Need 2+ sentences' };
+            }
+
+            const lengths = rawSentences.map(s => s.split(/\s+/).filter(Boolean).length);
+            const mean = lengths.reduce((sum, val) => sum + val, 0) / lengths.length;
+            const variance = lengths.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / lengths.length;
+            const stdDev = Math.sqrt(variance);
+
+            let rhythmLabel = 'Uniform';
+            if (stdDev >= 7) {
+                rhythmLabel = `High (${stdDev.toFixed(1)})`;
+            } else if (stdDev >= 3.5) {
+                rhythmLabel = `Balanced (${stdDev.toFixed(1)})`;
+            } else {
+                rhythmLabel = `Low (${stdDev.toFixed(1)})`;
+            }
+
+            return { words, sentences: sentenceCount, rhythmLabel };
+        }
+
+        function updateMetrics(text, wordsEl, sentencesEl, varianceEl) {
+            const stats = analyzeText(text);
+            wordsEl.textContent = `${stats.words} ${stats.words === 1 ? 'word' : 'words'}`;
+            sentencesEl.textContent = `${stats.sentences} ${stats.sentences === 1 ? 'sentence' : 'sentences'}`;
+            varianceEl.textContent = `Rhythm variety: ${stats.rhythmLabel}`;
+        }
+
+        // ==========================================
+        // Gemini API Call with Exponential Backoff
+        // ==========================================
+        async function callGeminiRewrite(sourceText) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${apiKey}`;
+
+            const styleDirectives = [];
+            if (optVaryRhythm.checked) {
+                styleDirectives.push("Deliberately vary sentence lengths—mix crisp, short sentences with longer, well-paced compound sentences to create natural human rhythm.");
+            }
+            if (optRemoveCliches.checked) {
+                styleDirectives.push("Eliminate overused formulaic transitions and robotic buzzwords (such as 'delve', 'tapestry', 'furthermore', 'in conclusion', 'it is important to note', 'moreover', 'testament').");
+            }
+            if (optActiveVoice.checked) {
+                styleDirectives.push("Favor direct, active voice and concrete phrasing over passive or overly abstract constructions.");
+            }
+
+            const systemInstruction = `You are a skilled human editor specializing in developmental editing, paraphrasing, and prose restructuring.
+Your task is to rewrite the user's text so it reads smoothly, authentically, and naturally while preserving all core facts, arguments, and intended meaning.
+
+Guidelines:
+- Target Tone: ${state.tone}
+- Restructuring Depth: ${state.depth} (Light Polish = refine awkward phrasing; Balanced Rewrite = restructure sentences and vocabulary while keeping paragraph flow; Deep Restructure = thoroughly re-express ideas with fresh syntax and organization).
+- ${styleDirectives.join('\n- ')}
+- Never invent new facts or alter numerical data/citations.
+- Return the response strictly as JSON matching the provided schema.`;
+
+            const payload = {
+                contents: [
+                    {
+                        role: "user",
+                        parts: [{ text: `Please paraphrase and restructure the following text:\n\n${sourceText}` }]
+                    }
+                ],
+                systemInstruction: {
+                    parts: [{ text: systemInstruction }]
+                },
+                generationConfig: {
+                    temperature: 0.75,
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            rewrittenText: {
+                                type: "STRING",
+                                description: "The paraphrased and restructured version of the text."
+                            },
+                            changesSummary: {
+                                type: "ARRAY",
+                                description: "3 to 4 brief bullet points explaining the structural and stylistic improvements made.",
+                                items: { type: "STRING" }
+                            }
+                        },
+                        required: ["rewrittenText", "changesSummary"]
+                    }
+                }
+            };
+
+            const maxRetries = 4;
+            let delay = 1000;
+
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            delay *= 2;
+                            continue;
+                        }
+                        throw new Error(`Request failed with status ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (!rawText) {
+                        throw new Error("Empty response received from the model.");
+                    }
+
+                    return JSON.parse(rawText);
+                } catch (error) {
+                    if (attempt < maxRetries) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw error;
+                }
+            }
+        }
+
+        // ==========================================
+        // UI State Helpers
+        // ==========================================
+        function setLoading(loading) {
+            state.isLoading = loading;
+            rewriteBtn.disabled = loading;
+
+            if (loading) {
+                rewriteIcon.classList.add('hidden');
+                loadingSpinner.classList.remove('hidden');
+                rewriteBtnText.textContent = 'Refining...';
+                emptyStateEl.classList.add('hidden');
+                outputTextEl.classList.add('hidden');
+                loadingStateEl.classList.remove('hidden');
+                statusBadge.classList.add('hidden');
+                copyBtn.disabled = true;
+            } else {
+                rewriteIcon.classList.remove('hidden');
+                loadingSpinner.classList.add('hidden');
+                rewriteBtnText.textContent = 'Restructure & Paraphrase';
+                loadingStateEl.classList.add('hidden');
+            }
+        }
+
+        function renderResult(data) {
+            outputTextEl.value = data.rewrittenText || '';
+            outputTextEl.classList.remove('hidden');
+            emptyStateEl.classList.add('hidden');
+            statusBadge.classList.remove('hidden');
+            copyBtn.disabled = false;
+
+            updateMetrics(outputTextEl.value, outputWordsEl, outputSentencesEl, outputVarianceEl);
+
+            // Render improvements list
+            if (Array.isArray(data.changesSummary) && data.changesSummary.length > 0) {
+                improvementsList.innerHTML = '';
+                data.changesSummary.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start gap-2 bg-slate-50 rounded-xl px-3.5 py-2.5 border border-slate-100';
+                    li.innerHTML = `<span class="mt-1 w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span><span></span>`;
+                    li.querySelector('span:last-child').textContent = item;
+                    improvementsList.appendChild(li);
+                });
+                improvementsCard.classList.remove('hidden');
+            } else {
+                improvementsCard.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // Event Listeners
+        // ==========================================
+
+        // Tone Selector Buttons
+        document.querySelectorAll('.tone-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tone-btn').forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+                });
+                btn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+                btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                state.tone = btn.dataset.tone;
+            });
+        });
+
+        // Depth Selector Buttons
+        document.querySelectorAll('.depth-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.depth-btn').forEach(b => {
+                    b.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+                    b.classList.add('text-slate-600', 'hover:text-slate-900');
+                });
+                btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+                btn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+                state.depth = btn.dataset.depth;
+            });
+        });
+
+        // Live metrics on input & output edits
+        inputTextEl.addEventListener('input', () => {
+            updateMetrics(inputTextEl.value, inputWordsEl, inputSentencesEl, inputVarianceEl);
+        });
+
+        outputTextEl.addEventListener('input', () => {
+            updateMetrics(outputTextEl.value, outputWordsEl, outputSentencesEl, outputVarianceEl);
+        });
+
+        // Load Sample Text
+        sampleBtn.addEventListener('click', () => {
+            inputTextEl.value = `In today's rapidly evolving digital landscape, it is important to note that artificial intelligence plays a pivotal role in transforming modern education. Furthermore, these advanced technologies offer a rich tapestry of personalized learning opportunities that cater to diverse student needs. Moreover, educators can leverage data-driven insights to enhance instructional strategies and foster deeper engagement. In conclusion, the integration of AI in classrooms serves as a testament to the ongoing innovation shaping the future of learning.`;
+            updateMetrics(inputTextEl.value, inputWordsEl, inputSentencesEl, inputVarianceEl);
+            showToast('Sample draft loaded');
+        });
+
+        // Clear Button
+        clearBtn.addEventListener('click', () => {
+            inputTextEl.value = '';
+            outputTextEl.value = '';
+            outputTextEl.classList.add('hidden');
+            emptyStateEl.classList.remove('hidden');
+            statusBadge.classList.add('hidden');
+            improvementsCard.classList.add('hidden');
+            copyBtn.disabled = true;
+            updateMetrics('', inputWordsEl, inputSentencesEl, inputVarianceEl);
+            updateMetrics('', outputWordsEl, outputSentencesEl, outputVarianceEl);
+        });
+
+        // Copy to Clipboard (iFrame-safe using execCommand)
+        copyBtn.addEventListener('click', () => {
+            const textToCopy = outputTextEl.value.trim();
+            if (!textToCopy) return;
+
+            try {
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = textToCopy;
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.opacity = '0';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempTextarea);
+                showToast('Copied refined text to clipboard!', 'success');
+            } catch (err) {
+                showToast('Unable to copy text. Please select and copy manually.', 'error');
+            }
+        });
+
+        // Main Rewrite Trigger
+        rewriteBtn.addEventListener('click', async () => {
+            const sourceText = inputTextEl.value.trim();
+            if (!sourceText) {
+                showToast('Please enter some text to refine first.', 'error');
+                inputTextEl.focus();
+                return;
+            }
+
+            setLoading(true);
+            try {
+                const result = await callGeminiRewrite(sourceText);
+                renderResult(result);
+                showToast('Text successfully restructured!', 'success');
+            } catch (error) {
+                emptyStateEl.classList.remove('hidden');
+                showToast('Something went wrong while refining your text. Please try again.', 'error');
+            } finally {
+                setLoading(false);
+            }
+        });
+    </script>
+</body>
+</html>
